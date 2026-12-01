@@ -1,0 +1,28 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Python (if local server or optional scripts are used)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node (if running local test tooling)
+node_modules/

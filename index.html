@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScamShield AI — Threat &amp; Phishing Detection Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#scanner" class="brand" data-nav-target="scanner">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">ScamShield <span class="accent">AI</span></span>
+          <span class="brand-tag">Cyber Threat Analyzer</span>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        id="mobileMenuBtn"
+        class="mobile-menu-btn"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="primaryNav"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+
+      <nav id="primaryNav" class="nav-links" aria-label="Main navigation">
+        <button type="button" class="nav-btn active" data-view="scanner" data-mode="message">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          Message Scanner
+        </button>
+        <button type="button" class="nav-btn" data-view="scanner" data-mode="url">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>
+          URL Scanner
+        </button>
+        <button type="button" class="nav-btn" data-view="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          History
+          <span id="navHistoryCount" class="nav-badge">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="guide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+          How It Works
+        </button>
+      </nav>
+
+      <div class="status-pill" title="Runs 100% locally in your browser without external API keys">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>Local Engine Ready</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Hero & Metrics Strip -->
+    <section class="dashboard-header" aria-label="Dashboard summary">
+      <div class="hero-row">
+        <div>
+          <h1>Phishing, Scam &amp; Malicious URL Defense</h1>
+          <p class="hero-subtitle">
+            Inspect suspicious SMS, emails, DMs, and links using multi-layer pattern matching, URL structure analysis, and brand-spoofing heuristics.
+          </p>
+        </div>
+        <div class="disclaimer-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <span>Heuristic checks help spot common threats, but <strong>never guarantee 100% safety</strong>.</span>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <div class="kpi-icon kpi-total" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg>
+          </div>
+          <div>
+            <span class="kpi-label">Total Scans</span>
+            <strong id="statTotal" class="kpi-value">0</strong>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-icon kpi-safe" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+          </div>
+          <div>
+            <span class="kpi-label">Safe (Low Risk)</span>
+            <strong id="statSafe" class="kpi-value">0</strong>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-icon kpi-suspicious" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+          </div>
+          <div>
+            <span class="kpi-label">Suspicious</span>
+            <strong id="statSuspicious" class="kpi-value">0</strong>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-icon kpi-dangerous" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2" />
+              <line x1="15" y1="9" x2="9" y2="15" />
+              <line x1="9" y1="9" x2="15" y2="15" />
+            </svg>
+          </div>
+          <div>
+            <span class="kpi-label">Dangerous</span>
+            <strong id="statDangerous" class="kpi-value">0</strong>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VIEW 1: Scanner Workspace (Message + URL) -->
+    <section id="viewScanner" class="view-section active" aria-label="Threat Scanner">
+      <div class="scanner-grid">
+        <!-- Left Column: Input Controls -->
+        <div class="card input-card">
+          <div class="mode-tabs" role="tablist" aria-label="Scanner type">
+            <button
+              type="button"
+              id="tabMessage"
+              class="mode-tab active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panelMessage"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+              Message Scam Detector
+            </button>
+            <button
+              type="button"
+              id="tabUrl"
+              class="mode-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panelUrl"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+              URL Threat Scanner
+            </button>
+          </div>
+
+          <!-- Message Scanner Panel -->
+          <div id="panelMessage" class="tab-panel active" role="tabpanel" aria-labelledby="tabMessage">
+            <div class="panel-header">
+              <h2>Analyze Message Content</h2>
+              <p>Paste an SMS, email, WhatsApp/Telegram DM, or social media offer. Embedded links are extracted and scanned automatically.</p>
+            </div>
+
+            <div class="samples-bar">
+              <span class="samples-label">Try sample:</span>
+              <div id="messageSamples" class="sample-pills"></div>
+            </div>
+
+            <div class="field-group">
+              <label for="messageInput" class="sr-only">Message text to analyze</label>
+              <textarea
+                id="messageInput"
+                class="cyber-textarea"
+                rows="7"
+                placeholder="Paste suspicious email, SMS, or chat message here... (Tip: Press Ctrl + Enter to analyze)"
+              ></textarea>
+              <div class="input-meta">
+                <span id="messageCharCount">0 characters</span>
+                <span id="messageError" class="inline-error" role="alert"></span>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button type="button" id="analyzeMessageBtn" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+                Analyze Message
+              </button>
+              <button type="button" id="clearMessageBtn" class="btn btn-ghost">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- URL Scanner Panel -->
+          <div id="panelUrl" class="tab-panel" role="tabpanel" aria-labelledby="tabUrl" hidden>
+            <div class="panel-header">
+              <h2>Inspect Suspicious URL</h2>
+              <p>Checks protocol security, IP/obfuscated hosts, homoglyphs, typosquatted brand domains, risky TLDs, shorteners, and redirects.</p>
+            </div>
+
+            <div class="samples-bar">
+              <span class="samples-label">Try sample:</span>
+              <div id="urlSamples" class="sample-pills"></div>
+            </div>
+
+            <div class="field-group">
+              <label for="urlInput" class="sr-only">URL to scan</label>
+              <div class="url-input-wrap">
+                <span class="url-prefix" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="2" y1="12" x2="22" y2="12" />
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                  </svg>
+                </span>
+                <input
+                  type="text"
+                  id="urlInput"
+                  class="cyber-input"
+                  placeholder="https://example.com/login or paypa1-verify.xyz"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+              <div class="input-meta">
+                <span>Press Enter to scan</span>
+                <span id="urlError" class="inline-error" role="alert"></span>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button type="button" id="scanUrlBtn" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                Scan URL
+              </button>
+              <button type="button" id="clearUrlBtn" class="btn btn-ghost">
+                Clear
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Analysis Report -->
+        <div class="card result-card" aria-live="polite">
+          <!-- Empty Initial State -->
+          <div id="resultEmpty" class="result-empty">
+            <div class="radar-illustration" aria-hidden="true">
+              <div class="radar-ring ring-1"></div>
+              <div class="radar-ring ring-2"></div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="M12 8v4" />
+                <path d="M12 16h.01" />
+              </svg>
+            </div>
+            <h3>Ready to Inspect</h3>
+            <p>
+              Paste a message or URL on the left—or click any sample pill—to generate a 0–100 risk score, threat classification, and detailed explanation.
+            </p>
+            <div class="legend-pills">
+              <span class="badge badge-safe">0–24 Safe</span>
+              <span class="badge badge-suspicious">25–59 Suspicious</span>
+              <span class="badge badge-dangerous">60–100 Dangerous</span>
+            </div>
+          </div>
+
+          <!-- Active Scan Output -->
+          <div id="resultContent" class="result-content" hidden>
+            <div class="result-top-bar">
+              <div>
+                <span id="resultTypeLabel" class="result-type-tag">MESSAGE ANALYSIS</span>
+                <h2 id="resultVerdictHeading">Risk Assessment</h2>
+              </div>
+              <button type="button" id="copyReportBtn" class="btn btn-sm btn-outline">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                Copy Report
+              </button>
+            </div>
+
+            <!-- Score Gauge + Classification Summary -->
+            <div class="score-hero">
+              <div class="gauge-wrap" aria-label="Risk score gauge">
+                <svg class="gauge-svg" viewBox="0 0 120 120">
+                  <circle class="gauge-track" cx="60" cy="60" r="50" />
+                  <circle id="gaugeProgress" class="gauge-progress" cx="60" cy="60" r="50" />
+                </svg>
+                <div class="gauge-center">
+                  <strong id="resultScoreValue">0</strong>
+                  <span>/ 100</span>
+                </div>
+              </div>
+
+              <div class="verdict-details">
+                <div class="verdict-badge-row">
+                  <span id="resultClassBadge" class="badge badge-lg">Safe</span>
+                  <span id="resultFindingsCount" class="findings-count">0 signals</span>
+                </div>
+                <p id="resultSummary" class="verdict-summary"></p>
+              </div>
+            </div>
+
+            <!-- Parsed URL Components (only for URL scans) -->
+            <div id="parsedUrlSection" class="sub-panel" hidden>
+              <h3>URL Breakdown</h3>
+              <div id="parsedUrlGrid" class="parsed-grid"></div>
+            </div>
+
+            <!-- Detailed Findings -->
+            <div class="sub-panel">
+              <h3>Why This Result?</h3>
+              <ul id="findingsList" class="findings-list"></ul>
+            </div>
+
+            <!-- Extracted Embedded URLs (only for message scans with links) -->
+            <div id="embeddedUrlsSection" class="sub-panel" hidden>
+              <h3>Detected Links Inside Message</h3>
+              <div id="embeddedUrlsList" class="embedded-urls-list"></div>
+            </div>
+
+            <!-- Safety Recommendations -->
+            <div class="sub-panel">
+              <h3>Recommended Next Steps</h3>
+              <ul id="recommendationsList" class="recommendations-list"></ul>
+            </div>
+
+            <!-- Honest Heuristic Disclaimer -->
+            <div id="resultDisclaimer" class="honesty-box"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Detection History -->
+    <section id="viewHistory" class="view-section" aria-label="Detection History" hidden>
+      <div class="card history-card">
+        <div class="history-toolbar">
+          <div>
+            <h2>Saved Detection History</h2>
+            <p class="muted-text">Stored locally in your browser via <code>localStorage</code>. Nothing leaves your device.</p>
+          </div>
+          <div class="history-actions">
+            <button type="button" id="exportHistoryBtn" class="btn btn-sm btn-outline">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Export JSON
+            </button>
+            <button type="button" id="clearHistoryBtn" class="btn btn-sm btn-danger-outline">
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <div class="history-controls">
+          <div class="filter-pills" role="group" aria-label="Filter history by classification">
+            <button type="button" class="filter-pill active" data-filter="All">All</button>
+            <button type="button" class="filter-pill" data-filter="Safe">Safe</button>
+            <button type="button" class="filter-pill" data-filter="Suspicious">Suspicious</button>
+            <button type="button" class="filter-pill" data-filter="Dangerous">Dangerous</button>
+          </div>
+
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="search"
+              id="historySearch"
+              placeholder="Search past scans..."
+              aria-label="Search past scans"
+            />
+          </div>
+        </div>
+
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: How It Works & Limitations -->
+    <section id="viewGuide" class="view-section" aria-label="How ScamShield AI Works" hidden>
+      <div class="guide-grid">
+        <article class="card guide-card">
+          <div class="guide-badge">01 • Message Analysis</div>
+          <h3>Social Engineering Detection</h3>
+          <p>
+            Scans text against weighted pattern groups including artificial urgency, account lockout threats, OTP/credential requests, gift card or crypto lures, fake prizes, and authority impersonation.
+          </p>
+          <ul class="guide-bullets">
+            <li>Detects invisible zero-width Unicode obfuscation</li>
+            <li>Flags callback phishing (urgent alert + phone number)</li>
+            <li>Extracts embedded links and scans each one automatically</li>
+          </ul>
+        </article>
+
+        <article class="card guide-card">
+          <div class="guide-badge">02 • URL Inspection</div>
+          <h3>Structural &amp; Spoof Heuristics</h3>
+          <p>
+            Parses URL components locally to catch visual tricks and malicious patterns without visiting or executing the target link.
+          </p>
+          <ul class="guide-bullets">
+            <li>Levenshtein &amp; leetspeak lookalike matching (e.g., <code>paypa1</code>)</li>
+            <li><code>@</code> credential traps, raw IPs, Punycode (<code>xn--</code>), non-standard ports</li>
+            <li>Shorteners, abused TLDs, open redirects, and executable extensions</li>
+          </ul>
+        </article>
+
+        <article class="card guide-card">
+          <div class="guide-badge">03 • Risk Scoring</div>
+          <h3>0–100 Transparent Classification</h3>
+          <p>
+            Signals accumulate into a bounded 0–100 score with plain-English explanations so you know <em>why</em> a message or URL was flagged.
+          </p>
+          <div class="guide-scale">
+            <div><span class="badge badge-safe">0–24 Safe</span> No common scam patterns matched</div>
+            <div><span class="badge badge-suspicious">25–59 Suspicious</span> Caution signals present—verify independently</div>
+            <div><span class="badge badge-dangerous">60–100 Dangerous</span> Strong scam or phishing indicators</div>
+          </div>
+        </article>
+
+        <article class="card guide-card guide-warning">
+          <div class="guide-badge">04 • Honest Limitations</div>
+          <h3>What Pattern Matching Cannot Guarantee</h3>
+          <p>
+            Static and heuristic rules are an educational and first-line triage tool—they cannot inspect live webpage contents, domain registration age, or brand-new zero-day phishing kits.
+          </p>
+          <ul class="guide-bullets">
+            <li>A <strong>Safe</strong> score does <em>not</em> guarantee a link or sender is legitimate</li>
+            <li>Never share passwords, 2FA/OTP codes, or seed phrases over links from messages</li>
+            <li>Always open banking, shopping, or work portals via your own bookmarks</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>ScamShield AI • Client-Side Heuristic Security Dashboard</span>
+      <span>No API keys • All scan history stays in your browser</span>
+    </div>
+  </footer>
+
+  <!-- Toast Feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/detector.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
